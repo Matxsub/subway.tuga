@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071326"><title>SUBWAY.TUGA</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071326}body{font-family:Arial,sans-serif}</style></head><body>
+<div id="st-ramp" class="w-full relative overflow-hidden text-white" style="width:100vw;height:100dvh;min-height:100vh;background:#87c9f3;font-family:Arial,sans-serif">
+<style>
+#st-ramp .world{position:absolute;inset:0}#st-ramp canvas{width:100%;height:100%;display:block}
+#st-ramp .panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;background:#071326d9;overflow:auto}
+#st-ramp .card{width:min(540px,96%);max-height:97%;overflow:auto;background:#09172cee;border:1px solid #35dfff;border-radius:16px;padding:15px;box-shadow:0 0 25px #00bfff44}
+#st-ramp h1{font-size:clamp(28px,5vw,46px);font-weight:1000;text-align:center;color:#68eaff;margin:0;text-shadow:0 0 15px #00bfff}
+#st-ramp h2{text-align:center;font-size:23px;font-weight:900;margin:0 0 12px}
+#st-ramp p{text-align:center;color:#c5dced;font-size:13px}
+#st-ramp button{background:linear-gradient(110deg,#087ea5,#1746a0);border:1px solid #56eaff;color:white;font-weight:800;border-radius:9px;padding:9px 12px;cursor:pointer}
+#st-ramp button:disabled{opacity:.5;cursor:default}
+#st-ramp .main{width:100%;font-size:17px;padding:12px;margin:5px 0}
+#st-ramp .secondary{background:#15243d;border-color:#536b8e}
+#st-ramp .mode-off{background:linear-gradient(110deg,#087e55,#176b46);border-color:#65f0a2}
+#st-ramp .mode-on{background:linear-gradient(110deg,#a51d3d,#68152d);border-color:#ff7796}
+#st-ramp .row{display:flex;gap:7px;margin-top:7px}#st-ramp .row button{flex:1}
+#st-ramp .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+#st-ramp .stat,#st-ramp .item{background:#101f38;border:1px solid #294c70;border-radius:9px;padding:9px;text-align:center}
+#st-ramp .stat strong{display:block;color:#63eaff;font-size:19px}
+#st-ramp .stat small{font-size:11px;color:#b4c7df}
+#st-ramp .hud{position:absolute;top:8px;left:8px;right:8px;display:none;justify-content:space-between;pointer-events:none;gap:5px;flex-wrap:wrap}
+#st-ramp .hud span{background:#07162be8;border:1px solid #35cfff;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:bold}
+#st-ramp .hidden{display:none!important}#st-ramp .item{margin:6px 0;text-align:left}
+#st-ramp .top{position:absolute;right:8px;top:8px;z-index:5}
+#st-ramp .tiny{text-align:center;font-size:11px;color:#b4c7df}
+#st-ramp .skin-card{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+#st-ramp .skin-card strong{color:#65eaff}
+#st-ramp .skin-card small{display:block;color:#c2d1e4;margin-top:3px}
+</style>
+<div class="world" id="sr-world"></div>
+<div class="top"><button id="sr-full" class="secondary">⛶ Ecrã inteiro</button></div>
+<div class="hud" id="sr-hud">
+<span>📏 <b id="sr-dist">0</b> m</span>
+<span>🏆 <b id="sr-score">0</b></span>
+<span>🪙 <b id="sr-wallet">0</b></span>
+<span>⏱️ <b id="sr-time">00:00</b></span>
+<span id="sr-mode-hud">🟢 Modo normal</span>
+</div>
+<section class="panel" id="sr-menu"><div class="card">
+<h1>SUBWAY.TUGA</h1><p>LISBOA — A CORRIDA 3D</p>
+<div class="stats"><div class="stat"><strong id="sr-record">0 m</strong><small>Recorde</small></div><div class="stat"><strong id="sr-wallet-menu">0</strong><small>Moedas</small></div><div class="stat"><strong id="sr-equipped">🧢 Corredor</strong><small>Skin equipada</small></div></div>
+<button class="main" id="sr-play">▶ JOGAR</button>
+<button class="main mode-off" id="sr-death-mode">☠️ MOEDAS MORTAIS: DESLIGADO</button>
+<p id="sr-mode-description" class="tiny">Modo normal: apanha moedas para ganhar moedas e pontos.</p>
+<div class="row"><button id="sr-chars">🧍 Personagens / Skins</button><button id="sr-missions">🎯 Missões</button></div>
+<div class="row"><button id="sr-records">🏆 Recordes</button><button id="sr-settings">⚙ Controlos</button></div>
+<p class="tiny">A/D ou setas: mudar de faixa · W/↑/Espaço: saltar · S/↓: deslizar</p>
+</div></section>
+<section class="panel hidden" id="sr-page"><div class="card"><h2 id="sr-title"></h2><div id="sr-content"></div><button class="main secondary" id="sr-back">← VOLTAR</button></div></section>
+<section class="panel hidden" id="sr-over"><div class="card"><h1 style="color:#ff6387">GAME OVER</h1><p id="sr-over-reason">A corrida terminou!</p>
+<div class="stats">
+<div class="stat"><strong id="sr-final">0 m</strong><small>Distância</small></div>
+<div class="stat"><strong id="sr-best">0 m</strong><small>Recorde</small></div>
+<div class="stat"><strong id="sr-coins">0</strong><small>Moedas apanhadas</small></div>
+</div>
+<div class="stat"><strong id="sr-final-time">00:00</strong><small>⏱️ Tempo de jogo</small></div>
+<button class="main" id="sr-again">↻ JOGAR NOVAMENTE</button><button class="main secondary" id="sr-home">⌂ MENU</button>
+</div></section>
+<div id="sr-error" class="hidden" style="position:absolute;inset:0;background:#071326;padding:20px;z-index:10"><h2>Erro no motor 3D</h2><p id="sr-error-text"></p></div>
+</div>
+<script type="module">
+(async()=>{
+const root=document.getElementById('st-ramp'),$=id=>root.querySelector('#'+id);let T;
+try{T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}catch(e){$('sr-error').classList.remove('hidden');$('sr-error-text').textContent='Não foi possível carregar o motor 3D. Verifica a ligação à internet.';return}
+const {Scene,PerspectiveCamera,WebGLRenderer,Color,Fog,AmbientLight,DirectionalLight,Group,Mesh,BoxGeometry,CylinderGeometry,MeshStandardMaterial}=T;
+const scene=new Scene();scene.background=new Color(0x87c9f3);scene.fog=new Fog(0x87c9f3,45,115);
+const camera=new PerspectiveCamera(66,1,.1,180);camera.position.set(0,5.2,10.5);
+const renderer=new WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.outputColorSpace=T.SRGBColorSpace;$('sr-world').appendChild(renderer.domElement);
+scene.add(new AmbientLight(0xffffff,1.7));const sun=new DirectionalLight(0xfff0d2,2.2);sun.position.set(-8,14,9);sun.castShadow=true;scene.add(sun);
+const mat=(c,m=0)=>new MeshStandardMaterial({color:c,metalness:m,roughness:.7});
+const asphalt=mat(0x343b48),rail=mat(0x8e9ba8,.65),red=mat(0xc52c39),black=mat(0x121827),white=mat(0xf1f3e8),gold=mat(0xffd23c,.3),blue=mat(0x2496c8),green=mat(0x377c55),rampMat=mat(0x9babbc,.3);
+function cube(p,x,y,z,w,h,d,m){let o=new Mesh(new BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+
+cube(scene,0,-.46,-42,180,.36,180,mat(0x85847c));
+const pavingMat=mat(0x96948b);
+for(let z=-125;z<45;z+=5){for(let x=-85;x<90;x+=5){if(Math.abs(x)<7)continue;cube(scene,x,-.255,z,4.75,.05,4.75,pavingMat)}}
+cube(scene,0,-.28,-42,13,.5,110,asphalt);
+for(let x of [-1.8,0,1.8])cube(scene,x,-.01,-42,.07,.07,110,rail);
+
+let city=[];
+const fac=[0xe8c69a,0xd78f70,0xf1dfb8,0x9fc3c8,0xd7b5a0].map(c=>mat(c));
+for(let i=0;i<14;i++){let g=new Group();g.position.z=-i*9;scene.add(g);for(let s of [-1,1]){let x=s*6.2,h=5+Math.random()*5,w=3;cube(g,x,h/2,0,w,h,7,fac[Math.floor(Math.random()*fac.length)]);cube(g,x,h+.08,0,w+.18,.18,7.15,mat(0x9b5140));for(let y=1.3;y<h-.5;y+=1.55){cube(g,x-.7,y,.08,.5,.75,.12,blue);cube(g,x+.7,y,.08,.5,.75,.12,blue);cube(g,x,y-.42,.35,w+.15,.1,.65,mat(0x9d694d))}cube(g,s*3.65,2.1,1,.09,4.2,.09,black);cube(g,s*3.65,4.25,1.25,.8,.12,.55,gold);cube(g,s*4.3,1.8,-2,1.3,1.4,1.3,green)}city.push(g)}
+
+const readNum=(key,def=0)=>{try{return Math.max(0,Number(localStorage.getItem(key))||def)}catch(e){return def}};
+const readJSON=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch(e){return def}};
+let wallet=readNum('stCoins',0),unlocked=readJSON('stUnlocked',['runner']),equipped=localStorage.getItem('stEquipped')||'runner';
+const skins=[
+{id:'runner',name:'Corredor',emoji:'🧢',price:0,hood:0xe3263d,hat:0x173b87,legs:0x121827,style:'cap'},
+{id:'ninja',name:'Ninja',emoji:'🥷',price:30,hood:0x252a38,hat:0x11151e,legs:0x11151e,style:'ninja'},
+{id:'skater',name:'Skater',emoji:'🛹',price:75,hood:0x168ac2,hat:0xffc72c,legs:0x202c46,style:'cap'},
+{id:'robot',name:'Robot',emoji:'🤖',price:140,hood:0x9ca8b8,hat:0x58697d,legs:0x374151,style:'robot'}
+];
+if(!unlocked.includes('runner'))unlocked.unshift('runner');
+if(!skins.some(s=>s.id===equipped)||!unlocked.includes(equipped))equipped='runner';
+function saveWallet(){localStorage.setItem('stCoins',String(wallet));localStorage.setItem('stUnlocked',JSON.stringify(unlocked));localStorage.setItem('stEquipped',equipped);$('sr-wallet').textContent=wallet;$('sr-wallet-menu').textContent=wallet;$('sr-equipped').textContent=(skins.find(s=>s.id===equipped)||skins[0]).emoji+' '+(skins.find(s=>s.id===equipped)||skins[0]).name}
+saveWallet();
+
+const player=new Group();scene.add(player);player.position.set(0,0,2.5);
+let legL,legR;
+function buildPlayer(){
+ while(player.children.length)player.remove(player.children[0]);
+ const s=skins.find(x=>x.id===equipped)||skins[0];
+ const outfit=mat(s.hood),hat=mat(s.hat),legs=mat(s.legs),skinMat=mat(0xe8b18b);
+ cube(player,0,1.65,0,.72,.92,.48,outfit);
+ cube(player,0,2.35,.02,.66,.55,.56,skinMat);
+ cube(player,0,2.64,-.015,.78,.13,.68,hat);
+ cube(player,0,2.78,-.04,.55,.22,.48,hat);
+ cube(player,0,2.57,.28,.82,.07,.35,hat);
+ if(s.style==='ninja'){cube(player,0,2.36,.32,.7,.16,.12,black);cube(player,.36,2.36,.25,.3,.07,.12,white)}
+ else if(s.style==='robot'){cube(player,-.36,2.34,.02,.12,.22,.2,hat);cube(player,.36,2.34,.02,.12,.22,.2,hat);cube(player,0,2.34,.32,.34,.09,.04,blue)}
+ else{cube(player,-.38,2.3,0,.12,.42,.18,black);cube(player,.38,2.3,0,.12,.42,.18,black);cube(player,0,2.15,.3,.28,.07,.035,black)}
+ legL=new Group();legR=new Group();legL.position.set(-.2,1.2,0);legR.position.set(.2,1.2,0);player.add(legL,legR);
+ cube(legL,0,-.48,0,.25,.85,.27,legs);cube(legL,0,-.92,.1,.34,.18,.48,white);
+ cube(legR,0,-.48,0,.25,.85,.27,legs);cube(legR,0,-.92,.1,.34,.18,.48,white);
+}
+buildPlayer();
+
+let obstacles=[],coins=[],rampGroups=[],lane=1,playing=false,dist=0,score=0,coinCount=0,speed=18,spawn=0,jump=0,slide=0,best=readNum('subwayTugaBest',0);
+let elapsed=0,lethalCoins=false,nextTripleWave=90;
+function formatTime(seconds){const total=Math.floor(seconds);const mins=Math.floor(total/60);const secs=total%60;return String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0')}
+$('sr-record').textContent=best+' m';
+function updateDeathMode(){const b=$('sr-death-mode');b.textContent=lethalCoins?'☠️ MOEDAS MORTAIS: LIGADO':'☠️ MOEDAS MORTAIS: DESLIGADO';b.className='main '+(lethalCoins?'mode-on':'mode-off');$('sr-mode-description').textContent=lethalCoins?'PERIGO! Se tocares numa moeda, perdes imediatamente a corrida.':'Modo normal: apanha moedas para ganhar moedas e pontos.';$('sr-mode-hud').textContent=lethalCoins?'☠️ Moedas mortais':'🟢 Modo normal'}
+$('sr-death-mode').onclick=()=>{lethalCoins=!lethalCoins;updateDeathMode()};updateDeathMode();
+
+function obstacle(z,l,type){let g=new Group();g.position.set((l-1)*1.8,0,z);scene.add(g);let h=type==='high'?2.1:1;cube(g,0,h/2,0,1.35,h,.7,mat(type==='high'?0xff8a30:0xffd34d));cube(g,0,h+.1,0,1.5,.13,.8,blue);obstacles.push({g,type})}
+function coinAt(z,l){let m=new Mesh(new CylinderGeometry(.34,.34,.12,12),gold);m.rotation.x=Math.PI/2;m.position.set((l-1)*1.8,1.1,z);scene.add(m);coins.push(m)}
+function coinsAt(z,l){for(let i=0;i<6;i++)coinAt(z-i*1.65,l)}
+function makeRampTrain(z,l){
+ let g=new Group();g.position.set((l-1)*1.8,0,z);scene.add(g);
+ const rampCenterY=1.45,rampAngle=.32;
+ // A subida fica antes dos comboios no sentido em que o jogador percorre o cenário.
+ let up=cube(g,0,rampCenterY,4,1.45,.22,9,rampMat);up.rotation.x=rampAngle;
+ for(let j=0;j<2;j++){let tz=-16+j*10;cube(g,0,1.85,tz,1.55,2.0,10,red);cube(g,0,2.88,tz,1.25,.12,9.5,mat(0x697b8e,.3));for(let zoff=-3;zoff<=3;zoff+=3)cube(g,0,2.98,tz+zoff,.08,.06,.08,gold);for(let x of [-.79,.79])for(let zoff of [-3.5,3.5]){let wheel=new Mesh(new CylinderGeometry(.25,.25,.13,10),black);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,tz+zoff);g.add(wheel)}}
+ let down=cube(g,0,rampCenterY,-24,1.45,.22,9,rampMat);down.rotation.x=-rampAngle;rampGroups.push({g,l});
+}
+function clear(){obstacles.forEach(o=>scene.remove(o.g));coins.forEach(c=>scene.remove(c));rampGroups.forEach(o=>scene.remove(o.g));obstacles=[];coins=[];rampGroups=[]}
+function show(id){['sr-menu','sr-page','sr-over'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden')}
+function page(title,html){$('sr-title').textContent=title;$('sr-content').innerHTML=html;show('sr-page')}
+
+function openSkins(){
+ let html='<div class="item">🪙 Tens <strong>'+wallet+'</strong> moedas.</div>';
+ for(const s of skins){const has=unlocked.includes(s.id),active=equipped===s.id;let action=active?'EQUIPADA':has?'EQUIPAR':'DESBLOQUEAR · '+s.price+' 🪙';html+='<div class="item skin-card"><div><strong>'+s.emoji+' '+s.name+'</strong><small>'+(has?'Já desbloqueada':'Preço: '+s.price+' moedas')+'</small></div><button data-skin="'+s.id+'" '+(active?'disabled':'')+'>'+action+'</button></div>'}
+ $('sr-title').textContent='PERSONAGENS / SKINS';$('sr-content').innerHTML=html;show('sr-page');
+ $('sr-content').querySelectorAll('[data-skin]').forEach(btn=>btn.addEventListener('click',()=>{const s=skins.find(x=>x.id===btn.dataset.skin);if(!s)return;if(!unlocked.includes(s.id)){if(wallet<s.price){btn.textContent='FALTAM '+(s.price-wallet)+' 🪙';return}wallet-=s.price;unlocked.push(s.id)}equipped=s.id;saveWallet();buildPlayer();openSkins()}));
+}
+$('sr-chars').onclick=openSkins;
+$('sr-missions').onclick=()=>page('MISSÕES','<div class="item">⏱️ Sobrevive durante 2 minutos</div><div class="item">🚆 Desvia-te de 20 comboios</div><div class="item">⬆️ Salta 15 obstáculos</div><div class="item">🪙 Apanha moedas para desbloquear skins!</div><div class="item">🏃 Corre 1000 metros</div>');
+$('sr-records').onclick=()=>page('RECORDES','<div class="item">🏆 Recorde: '+best+' m</div><div class="item">🪙 Moedas guardadas: '+wallet+'</div>');
+$('sr-settings').onclick=()=>page('CONTROLOS','<div class="item">⬅️ A ou seta esquerda — faixa esquerda</div><div class="item">➡️ D ou seta direita — faixa direita</div><div class="item">⬆️ W, seta para cima ou Espaço — saltar</div><div class="item">⬇️ S ou seta para baixo — deslizar</div>');
+$('sr-back').onclick=()=>show('sr-menu');
+let last=performance.now();
+function start(){show('sr-menu');$('sr-menu').classList.add('hidden');$('sr-hud').style.display='flex';clear();lane=1;player.position.set(0,0,2.5);player.scale.y=1;dist=0;score=0;coinCount=0;speed=18;spawn=.5;jump=0;slide=0;elapsed=0;nextTripleWave=90;$('sr-time').textContent='00:00';playing=true;last=performance.now();saveWallet()}
+$('sr-play').onclick=start;$('sr-again').onclick=start;$('sr-home').onclick=()=>{$('sr-hud').style.display='none';show('sr-menu')};
+function gameOver(reason='A corrida terminou!'){if(!playing)return;playing=false;best=Math.max(best,Math.floor(dist));localStorage.setItem('subwayTugaBest',best);$('sr-final').textContent=Math.floor(dist)+' m';$('sr-best').textContent=best+' m';$('sr-coins').textContent=coinCount;$('sr-final-time').textContent=formatTime(elapsed);$('sr-over-reason').textContent=reason;$('sr-record').textContent=best+' m';$('sr-hud').style.display='none';show('sr-over')}
+function key(k){if(!playing)return;if(k==='ArrowLeft'||k==='a')lane=Math.max(0,lane-1);if(k==='ArrowRight'||k==='d')lane=Math.min(2,lane+1);if((k==='ArrowUp'||k==='w'||k===' ')&&jump<=0)jump=.72;if(k==='ArrowDown'||k==='s')slide=.75}
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();key(k===' '||k.startsWith('arrow')?e.key:k)});
+$('sr-full').onclick=async()=>{try{if(!document.fullscreenElement)await root.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
+function resize(){let w=$('sr-world').clientWidth,h=$('sr-world').clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe($('sr-world'));resize();
+
+function loop(now){
+ requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.04);last=now;
+ if(playing){
+  elapsed+=dt;$('sr-time').textContent=formatTime(elapsed);
+  if(elapsed>=nextTripleWave){for(let l=0;l<3;l++)coinAt(-48,l);nextTripleWave+=90}
+  dist+=speed*dt*.55;speed=Math.min(30,18+dist*.006);spawn-=dt;
+  if(spawn<=0){let l=Math.floor(Math.random()*3),r=Math.random();if(r<.25)makeRampTrain(-58,l);else obstacle(-58,l,r<.65?'low':'high');if(Math.random()<.78)coinsAt(-48,Math.floor(Math.random()*3));spawn=Math.max(.95,1.35-(speed-18)*.02)}
+  city.forEach(g=>{g.position.z+=speed*dt;if(g.position.z>12)g.position.z-=126});
+  player.position.x+=(lane-1)*1.8-player.position.x;
+  let onTrain=false,rampHeight=null;
+  for(let i=rampGroups.length-1;i>=0;i--){let o=rampGroups[i];o.g.position.z+=speed*dt;const localZ=player.position.z-o.g.position.z;
+   if(o.l===lane){if(localZ<=8.5&&localZ>=-.5)rampHeight=2.78*((8.5-localZ)/9);else if(localZ<-.5&&localZ>=-19.5)onTrain=true;else if(localZ< -19.5&&localZ>=-28.5)rampHeight=2.78*((localZ+28.5)/9)}
+   if(o.g.position.z>45){scene.remove(o.g);rampGroups.splice(i,1)}}
+  const jumpHeight=jump>0?Math.sin((.72-jump)/.72*Math.PI)*1.5:0;
+  player.position.y=rampHeight!==null?rampHeight:(onTrain?2.78:jumpHeight);
+  if(jump>0)jump=Math.max(0,jump-dt);if(slide>0)slide=Math.max(0,slide-dt);
+  player.scale.y=slide>0?.58:1;legL.rotation.x=Math.sin(now*.018)*.65;legR.rotation.x=-legL.rotation.x;
+  for(let i=obstacles.length-1;i>=0;i--){let o=obstacles[i];o.g.position.z+=speed*dt;if(o.g.position.z>13){scene.remove(o.g);obstacles.splice(i,1);continue}if(Math.abs(o.g.position.z-player.position.z)<1.05&&Math.abs(o.g.position.x-player.position.x)<.8){if(!(o.type==='low'&&jump>0)&&!(o.type==='high'&&slide>0))gameOver()}}
+  for(let i=coins.length-1;i>=0;i--){let c=coins[i];c.position.z+=speed*dt;c.rotation.y+=dt*3;if(c.position.z>13){scene.remove(c);coins.splice(i,1);continue}if(Math.abs(c.position.z-player.position.z)<.9&&Math.abs(c.position.x-player.position.x)<.75&&jumpHeight<.65){scene.remove(c);coins.splice(i,1);if(lethalCoins){gameOver('☠️ Apanhaste uma moeda no modo MOEDAS MORTAIS!');break}wallet++;coinCount++;score+=10;saveWallet()}}
+  $('sr-dist').textContent=Math.floor(dist);$('sr-score').textContent=score;
+ }
+ camera.lookAt(player.position.x*.2,1.25,-8);renderer.render(scene,camera);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
