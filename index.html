@@ -145,9 +145,9 @@ function formatTime(seconds){const total=Math.floor(seconds);const mins=Math.flo
 $('sr-record').textContent=best+' m';
 function updateDeathMode(){const b=$('sr-death-mode');b.textContent=lethalCoins?'☠️ MOEDAS MORTAIS: LIGADO':'☠️ MOEDAS MORTAIS: DESLIGADO';b.className='main '+(lethalCoins?'mode-on':'mode-off');$('sr-mode-description').textContent=lethalCoins?'PERIGO! Se tocares numa moeda, perdes imediatamente a corrida.':'Modo normal: apanha moedas para ganhar moedas e pontos.';$('sr-mode-hud').textContent=lethalCoins?'☠️ Moedas mortais':'🟢 Modo normal'}
 $('sr-death-mode').onclick=()=>{lethalCoins=!lethalCoins;updateDeathMode()};updateDeathMode();
-
 function obstacle(z,l,type){let g=new Group();g.position.set((l-1)*1.8,0,z);scene.add(g);let h=type==='high'?2.1:1;cube(g,0,h/2,0,1.35,h,.7,mat(type==='high'?0xff8a30:0xffd34d));cube(g,0,h+.1,0,1.5,.13,.8,blue);obstacles.push({g,type})}
-if(rampGroups.some(o=>o.l===l&&Math.abs(z-o.g.position.z)<38))return;function coinAt(z,l){let m=new Mesh(new CylinderGeometry(.34,.34,.12,12),gold);m.rotation.x=Math.PI/2;m.position.set((l-1)*1.8,1.1,z);scene.add(m);coins.push(m)}
+if(rampGroups.some(o=>o.l===l&&Math.abs(z-o.g.position.z)<38))return;
+function coinAt(z,l){let m=new Mesh(new CylinderGeometry(.34,.34,.12,12),gold);m.rotation.x=Math.PI/2;m.position.set((l-1)*1.8,1.1,z);scene.add(m);coins.push(m)}
 function coinsAt(z,l){for(let i=0;i<6;i++)coinAt(z-i*1.65,l)}
 function makeRampTrain(z,l){
  let g=new Group();g.position.set((l-1)*1.8,0,z);scene.add(g);
