@@ -58,6 +58,7 @@
  <div class="auth-actions"><button id="sr-save-nickname" class="secondary">Guardar nickname</button><button id="sr-logout" class="secondary">Sair</button></div>
  <button class="main secondary" id="sr-global-ranking">🏆 Ver ranking global</button>
 </div>
+<button class="main secondary" id="sr-death-ranking">☠️ Ranking Moedas Mortais</button>
 <button class="main" id="sr-play">▶ JOGAR</button>
 <button class="main mode-off" id="sr-death-mode">☠️ MOEDAS MORTAIS: DESLIGADO</button>
 <p id="sr-mode-description" class="tiny">Modo normal: apanha moedas para ganhar moedas e pontos.</p>
@@ -311,8 +312,10 @@ async function showDeathRanking(){
         return '<div class="item rank-row"><span>'+(i+1)+'. <strong>'+escapeHTML(names.get(row.user_id)||'Jogador')+'</strong></span><strong>'+mins+':'+secs+'</strong></div>';
       }).join('')
     : '<div class="item">Ainda não existem tempos registados!</div>';
-}$('sr-signup').onclick=signUp;$('sr-signup').onclick=signUp;$('sr-login').onclick=signIn;$('sr-save-nickname').onclick=()=>createOrUpdateProfile($('sr-auth-nickname').value);$('sr-logout').onclick=signOut;$('sr-global-ranking').onclick=showGlobalRanking;
-if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});refreshAuth()}
+}$('sr-signup').onclick=signUp;$('sr-signup').onclick=signUp;$('sr-login').onclick=signIn;$('sr-save-nickname').onclick=()=>createOrUpdateProfile($('sr-auth-nickname').value);$('sr-logout').onclick=signOut;$('sr-global-ranking').onclick=showGlobalRanking;$('sr-death-ranking').onclick=showDeathRanking;
+ 
+if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});refreshAuth
+ 
 
 function openSkins(){
  let html='<div class="item">🪙 Tens <strong>'+wallet+'</strong> moedas.</div>';
