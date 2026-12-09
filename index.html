@@ -278,7 +278,7 @@ async function saveScoreOnline(value){
  if(error){console.error(error);authMessage('O recorde não foi enviado: '+error.message);return}
  authMessage('🏆 Recorde de '+value+' m guardado no ranking online!');
 }
-async function showGlobalRanking(){async function saveDeathTimeOnline(seconds){
+async function saveDeathTimeOnline(seconds){
  if(!supabase||!currentUser||!currentProfile){
   authMessage('Entra na tua conta e escolhe um nickname para participar no ranking.');
   return;
@@ -351,7 +351,7 @@ async function showDeathRanking(){
   ).join('')
   :'<div class="item">Ainda não existem tempos online. Sê o primeiro!</div>';
 }
- if(!supabase){page('RANKING GLOBAL','<div class="item">Ligação ao Supabase indisponível.</div>');return}
+ async function showGlobalRanking(){if(!supabase){page('RANKING GLOBAL','<div class="item">Ligação ao Supabase indisponível.</div>');return}
  page('RANKING GLOBAL','<div class="item">A carregar ranking...</div>');
  const {data:scores,error}=await supabase.from('player_scores').select('user_id,score,created_at').order('score',{ascending:false}).limit(50);
  if(error){$('sr-content').innerHTML='<div class="item">Erro ao carregar ranking: '+escapeHTML(error.message)+'</div>';return}
