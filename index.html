@@ -261,7 +261,31 @@ $('sr-play').onclick=start;$('sr-again').onclick=start;$('sr-home').onclick=()=>
 function gameOver(reason='A corrida terminou!'){if(!playing)return;playing=false;best=Math.max(best,Math.floor(dist));localStorage.setItem('subwayTugaBest',best);void saveScoreOnline(Math.floor(dist));$('sr-final').textContent=Math.floor(dist)+' m';$('sr-best').textContent=best+' m';$('sr-coins').textContent=coinCount;$('sr-final-time').textContent=formatTime(elapsed);$('sr-over-reason').textContent=reason;$('sr-record').textContent=best+' m';$('sr-hud').style.display='none';show('sr-over')}
 function key(k){if(!playing)return;if(k==='ArrowLeft'||k==='a')lane=Math.max(0,lane-1);if(k==='ArrowRight'||k==='d')lane=Math.min(2,lane+1);if((k==='ArrowUp'||k==='w'||k===' ')&&jump<=0)jump=.72;if(k==='ArrowDown'||k==='s')slide=.75}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();key(k===' '||k.startsWith('arrow')?e.key:k)});
-$('sr-full').onclick=async()=>{try{if(!document.fullscreenElement)await root.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
+let touchStartX=0;
+let touchStartY=0;
+
+const gameArea=$('sr-world');
+
+gameArea.addEventListener('touchstart',e=>{
+  const touch=e.changedTouches[0];
+  touchStartX=touch.clientX;
+  touchStartY=touch.clientY;
+},{passive:true});
+
+gameArea.addEventListener('touchend',e=>{
+  const touch=e.changedTouches[0];
+  const dx=touch.clientX-touchStartX;
+  const dy=touch.clientY-touchStartY;
+
+  if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;
+
+  if(Math.abs(dx)>Math.abs(dy)){
+    key(dx>0?'ArrowRight':'ArrowLeft');
+  }else{
+    key(dy>0?'ArrowDown':'ArrowUp');
+  }
+},{passive:true});
+ $('sr-full').onclick=async()=>{try{if(!document.fullscreenElement)await root.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
 function resize(){let w=$('sr-world').clientWidth,h=$('sr-world').clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe($('sr-world'));resize();
 
 function loop(now){
