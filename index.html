@@ -260,7 +260,58 @@ async function showGlobalRanking(){
  const ranking=[...bestByPlayer.values()].sort((a,b)=>b.score-a.score).slice(0,20);
  $('sr-content').innerHTML=ranking.length?ranking.map((row,i)=>'<div class="rank-row"><span>'+(i+1)+'. <strong>'+escapeHTML(names.get(row.user_id)||'Jogador')+'</strong></span><b>'+Number(row.score).toLocaleString('pt-PT')+' m</b></div>').join(''):'<div class="item">Ainda não existem recordes online. Sê o primeiro!</div>';
 }
-$('sr-signup').onclick=signUp;$('sr-login').onclick=signIn;$('sr-save-nickname').onclick=()=>createOrUpdateProfile($('sr-auth-nickname').value);$('sr-logout').onclick=signOut;$('sr-global-ranking').onclick=showGlobalRanking;
+async function showDeathRanking(){
+  if(!supabase){
+    page('RANKING MOEDAS MORTAIS','Ligação ao Supabase indisponível.');
+    return;
+  }
+
+  page('RANKING MOEDAS MORTAIS','A carregar...');
+
+  const {data:times,error}=await supabase
+    .from('player_death_times')
+    .select('user_id,seconds')
+    .order('seconds',{ascending:false})
+    .limit(100);
+
+  if(error){
+    $('sr-content').innerHTML='<div class="item">Erro: '+escapeHTML(error.message)+'</div>';
+    return;
+  }
+
+  const ids=[...new Set((times||[]).map(x=>x.user_id))];
+  let profiles=[];
+
+  if(ids.length){
+    const {data}=await supabase
+      .from('player_profiles')
+      .select('id,username')
+      .in('id',ids);
+    profiles=data||[];
+  }
+
+  const names=new Map(profiles.map(x=>[x.id,x.username]));
+  const bestByPlayer=new Map();
+
+  for(const row of times||[]){
+    const old=bestByPlayer.get(row.user_id);
+    if(!old||row.seconds>old.seconds){
+      bestByPlayer.set(row.user_id,row);
+    }
+  }
+
+  const ranking=[...bestByPlayer.values()]
+    .sort((a,b)=>b.seconds-a.seconds)
+    .slice(0,20);
+
+  $('sr-content').innerHTML=ranking.length
+    ? ranking.map((row,i)=>{
+        const mins=Math.floor(row.seconds/60);
+        const secs=String(row.seconds%60).padStart(2,'0');
+        return '<div class="item rank-row"><span>'+(i+1)+'. <strong>'+escapeHTML(names.get(row.user_id)||'Jogador')+'</strong></span><strong>'+mins+':'+secs+'</strong></div>';
+      }).join('')
+    : '<div class="item">Ainda não existem tempos registados!</div>';
+}$('sr-signup').onclick=signUp;$('sr-signup').onclick=signUp;$('sr-login').onclick=signIn;$('sr-save-nickname').onclick=()=>createOrUpdateProfile($('sr-auth-nickname').value);$('sr-logout').onclick=signOut;$('sr-global-ranking').onclick=showGlobalRanking;
 if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});refreshAuth()}
 
 function openSkins(){
