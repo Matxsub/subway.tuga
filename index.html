@@ -56,6 +56,7 @@
  <div class="auth-actions"><button id="sr-signup">Criar conta</button><button id="sr-login">Entrar</button></div>
  <div class="auth-actions"><button id="sr-save-nickname" class="secondary">Guardar nickname</button><button id="sr-logout" class="secondary">Sair</button></div>
  <button class="main secondary" id="sr-global-ranking">🏆 Ver ranking global</button>
+ <button class="main secondary" id="sr-death-ranking">☠️ Ranking Moedas Mortais</button>
 </div>
 <button class="main" id="sr-play">▶ JOGAR</button>
 <button class="main mode-off" id="sr-death-mode">☠️ MOEDAS MORTAIS: DESLIGADO</button>
@@ -277,7 +278,79 @@ async function saveScoreOnline(value){
  if(error){console.error(error);authMessage('O recorde não foi enviado: '+error.message);return}
  authMessage('🏆 Recorde de '+value+' m guardado no ranking online!');
 }
-async function showGlobalRanking(){
+async function showGlobalRanking(){async function saveDeathTimeOnline(seconds){
+ if(!supabase||!currentUser||!currentProfile){
+  authMessage('Entra na tua conta e escolhe um nickname para participar no ranking.');
+  return;
+ }
+ const {error}=await supabase.from('player_death_times').insert({
+  user_id:currentUser.id,
+  seconds:seconds
+ });
+ if(error){
+  console.error(error);
+  authMessage('Erro ao guardar o tempo: '+error.message);
+  return;
+ }
+ authMessage('☠️ Tempo guardado no ranking Moedas Mortais!');
+}
+
+async function showDeathRanking(){
+ if(!supabase){
+  page('RANKING MOEDAS MORTAIS','<div class="item">Ligação ao Supabase indisponível.</div>');
+  return;
+ }
+ page('RANKING MOEDAS MORTAIS','<div class="item">A carregar ranking...</div>');
+
+ const {data:times,error}=await supabase
+  .from('player_death_times')
+  .select('user_id,seconds')
+  .order('seconds',{ascending:false})
+  .limit(100);
+
+ if(error){
+  $('sr-content').innerHTML='<div class="item">Erro: '+escapeHTML(error.message)+'</div>';
+  return;
+ }
+
+ const ids=[...new Set((times||[]).map(x=>x.user_id))];
+ let profiles=[];
+
+ if(ids.length){
+  const {data,error:profileError}=await supabase
+   .from('player_profiles')
+   .select('id,username')
+   .in('id',ids);
+
+  if(profileError){
+   $('sr-content').innerHTML='<div class="item">Erro nos nicknames: '+escapeHTML(profileError.message)+'</div>';
+   return;
+  }
+  profiles=data||[];
+ }
+
+ const names=new Map(profiles.map(x=>[x.id,x.username]));
+ const best=new Map();
+
+ for(const row of times||[]){
+  const old=best.get(row.user_id);
+  if(!old||Number(row.seconds)>Number(old.seconds)){
+   best.set(row.user_id,row);
+  }
+ }
+
+ const ranking=[...best.values()]
+  .sort((a,b)=>Number(b.seconds)-Number(a.seconds))
+  .slice(0,20);
+
+ $('sr-content').innerHTML=ranking.length
+  ?ranking.map((row,i)=>
+   '<div class="rank-row"><span>'+(i+1)+'. <strong>'+
+   escapeHTML(names.get(row.user_id)||'Jogador')+
+   '</strong></span><b>'+formatTime(Number(row.seconds))+'</b></div>'
+  ).join('')
+  :'<div class="item">Ainda não existem tempos online. Sê o primeiro!</div>';
+}
  if(!supabase){page('RANKING GLOBAL','<div class="item">Ligação ao Supabase indisponível.</div>');return}
  page('RANKING GLOBAL','<div class="item">A carregar ranking...</div>');
  const {data:scores,error}=await supabase.from('player_scores').select('user_id,score,created_at').order('score',{ascending:false}).limit(50);
@@ -291,7 +364,7 @@ async function showGlobalRanking(){
  const ranking=[...bestByPlayer.values()].sort((a,b)=>b.score-a.score).slice(0,20);
  $('sr-content').innerHTML=ranking.length?ranking.map((row,i)=>'<div class="rank-row"><span>'+(i+1)+'. <strong>'+escapeHTML(names.get(row.user_id)||'Jogador')+'</strong></span><b>'+Number(row.score).toLocaleString('pt-PT')+' m</b></div>').join(''):'<div class="item">Ainda não existem recordes online. Sê o primeiro!</div>';
 }
-$('sr-signup').onclick=signUp;$('sr-login').onclick=signIn;$('sr-save-nickname').onclick=()=>createOrUpdateProfile($('sr-auth-nickname').value);$('sr-logout').onclick=signOut;$('sr-global-ranking').onclick=showGlobalRanking;
+$('sr-signup').onclick=signUp;$('sr-death-ranking').onclick=showDeathRanking;$('sr-login').onclick=signIn;$('sr-save-nickname').onclick=()=>createOrUpdateProfile($('sr-auth-nickname').value);$('sr-logout').onclick=signOut;$('sr-global-ranking').onclick=showGlobalRanking;
 if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});refreshAuth()}
 
 function openSkins(){
@@ -308,7 +381,8 @@ $('sr-back').onclick=()=>show('sr-menu');
 let last=performance.now();
 function start(){show('sr-menu');$('sr-menu').classList.add('hidden');$('sr-hud').style.display='flex';clear();lane=1;player.position.set(0,0,2.5);player.scale.y=1;dist=0;score=0;coinCount=0;speed=18;spawn=.5;jump=0;slide=0;elapsed=0;nextTripleWave=90;$('sr-time').textContent='00:00';playing=true;last=performance.now();saveWallet()}
 $('sr-play').onclick=start;$('sr-again').onclick=start;$('sr-home').onclick=()=>{$('sr-hud').style.display='none';show('sr-menu')};
-function gameOver(reason='A corrida terminou!'){if(!playing)return;playing=false;best=Math.max(best,Math.floor(dist));localStorage.setItem('subwayTugaBest',best);void saveScoreOnline(Math.floor(dist));$('sr-final').textContent=Math.floor(dist)+' m';$('sr-best').textContent=best+' m';$('sr-coins').textContent=coinCount;$('sr-final-time').textContent=formatTime(elapsed);$('sr-over-reason').textContent=reason;$('sr-record').textContent=best+' m';$('sr-hud').style.display='none';show('sr-over')}
+function gameOver(reason='A corrida terminou!'){if(!playing)return;playing=false;best=Math.max(best,Math.floor(dist));localStorage.setItem('subwayTugaBest',best);if(lethalCoins)void saveDeathTimeOnline(Math.floor(elapsed));
+else void saveScoreOnline(Math.floor(dist));$('sr-final').textContent=Math.floor(dist)+' m';$('sr-best').textContent=best+' m';$('sr-coins').textContent=coinCount;$('sr-final-time').textContent=formatTime(elapsed);$('sr-over-reason').textContent=reason;$('sr-record').textContent=best+' m';$('sr-hud').style.display='none';show('sr-over')}
 function key(k){if(!playing)return;if(k==='ArrowLeft'||k==='a')lane=Math.max(0,lane-1);if(k==='ArrowRight'||k==='d')lane=Math.min(2,lane+1);if((k==='ArrowUp'||k==='w'||k===' ')&&jump<=0)jump=.72;if(k==='ArrowDown'||k==='s')slide=.75}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();key(k===' '||k.startsWith('arrow')?e.key:k)});
 $('sr-full').onclick=async()=>{try{if(!document.fullscreenElement)await root.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
