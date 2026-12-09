@@ -27,6 +27,13 @@
 #st-ramp .skin-card{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
 #st-ramp .skin-card strong{color:#65eaff}
 #st-ramp .skin-card small{display:block;color:#c2d1e4;margin-top:3px}
+#st-ramp .auth-box{background:#101f38;border:1px solid #35dfff;border-radius:12px;padding:10px;margin:10px 0;text-align:left}
+#st-ramp .auth-box input{box-sizing:border-box;width:100%;margin:4px 0;padding:10px;border:1px solid #45617e;border-radius:8px;background:#071326;color:#fff;font-size:14px}
+#st-ramp .auth-status{font-size:12px;color:#bfeaff;min-height:18px;margin:5px 0;text-align:center}
+#st-ramp .auth-actions{display:flex;gap:6px;flex-wrap:wrap}
+#st-ramp .auth-actions button{flex:1;min-width:110px}
+#st-ramp .rank-row{display:flex;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid #294c70}
+#st-ramp .rank-row strong{color:#65eaff}
 </style>
 <div class="world" id="sr-world"></div>
 <div class="top"><button id="sr-full" class="secondary">⛶ Ecrã inteiro</button></div>
@@ -40,6 +47,16 @@
 <section class="panel" id="sr-menu"><div class="card">
 <h1>SUBWAY.TUGA</h1><p>LISBOA — A CORRIDA 3D</p>
 <div class="stats"><div class="stat"><strong id="sr-record">0 m</strong><small>Recorde</small></div><div class="stat"><strong id="sr-wallet-menu">0</strong><small>Moedas</small></div><div class="stat"><strong id="sr-equipped">🧢 Corredor</strong><small>Skin equipada</small></div></div>
+<div class="auth-box" id="sr-auth-box">
+ <strong>👤 CONTA / RANKING ONLINE</strong>
+ <div class="auth-status" id="sr-auth-status">Entra ou cria uma conta para guardar recordes online.</div>
+ <input id="sr-auth-email" type="email" autocomplete="email" placeholder="Email">
+ <input id="sr-auth-password" type="password" autocomplete="current-password" placeholder="Palavra-passe (mínimo 6 caracteres)">
+ <input id="sr-auth-nickname" type="text" maxlength="20" autocomplete="nickname" placeholder="Nickname (3–20 letras, números ou _)" >
+ <div class="auth-actions"><button id="sr-signup">Criar conta</button><button id="sr-login">Entrar</button></div>
+ <div class="auth-actions"><button id="sr-save-nickname" class="secondary">Guardar nickname</button><button id="sr-logout" class="secondary">Sair</button></div>
+ <button class="main secondary" id="sr-global-ranking">🏆 Ver ranking global</button>
+</div>
 <button class="main" id="sr-play">▶ JOGAR</button>
 <button class="main mode-off" id="sr-death-mode">☠️ MOEDAS MORTAIS: DESLIGADO</button>
 <p id="sr-mode-description" class="tiny">Modo normal: apanha moedas para ganhar moedas e pontos.</p>
@@ -63,6 +80,11 @@
 (async()=>{
 const root=document.getElementById('st-ramp'),$=id=>root.querySelector('#'+id);let T;
 try{T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}catch(e){$('sr-error').classList.remove('hidden');$('sr-error-text').textContent='Não foi possível carregar o motor 3D. Verifica a ligação à internet.';return}
+let supabase;
+try{
+ const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+ supabase=createClient('https://bxmhvjkcnrdskbiuhmcm.supabase.co','sb_publishable_UpiH-zCkWO1DCRaF_SRUxA_-xjYXvLt');
+}catch(e){console.error('Supabase não carregou:',e);$('sr-auth-status').textContent='Não foi possível carregar a ligação ao Supabase. Verifica a internet.';}
 const {Scene,PerspectiveCamera,WebGLRenderer,Color,Fog,AmbientLight,DirectionalLight,Group,Mesh,BoxGeometry,CylinderGeometry,MeshStandardMaterial}=T;
 const scene=new Scene();scene.background=new Color(0x87c9f3);scene.fog=new Fog(0x87c9f3,45,115);
 const camera=new PerspectiveCamera(66,1,.1,180);camera.position.set(0,5.2,10.5);
@@ -138,6 +160,89 @@ function clear(){obstacles.forEach(o=>scene.remove(o.g));coins.forEach(c=>scene.
 function show(id){['sr-menu','sr-page','sr-over'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden')}
 function page(title,html){$('sr-title').textContent=title;$('sr-content').innerHTML=html;show('sr-page')}
 
+// Supabase Auth + perfis + ranking público
+let currentUser=null,currentProfile=null;
+const PENDING_NICK_KEY='stPendingNickname';
+function authMessage(message){$('sr-auth-status').textContent=message}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+async function refreshAuth(){
+ if(!supabase)return;
+ try{
+  const {data,error}=await supabase.auth.getUser();
+  if(error)throw error;
+  currentUser=data.user||null;currentProfile=null;
+  if(currentUser){
+   const {data:profile,error:profileError}=await supabase.from('player_profiles').select('id,username').eq('id',currentUser.id).maybeSingle();
+   if(profileError)throw profileError;
+   currentProfile=profile||null;
+   if(!currentProfile){
+    const pending=localStorage.getItem(PENDING_NICK_KEY)||$('sr-auth-nickname').value.trim();
+    if(pending)await createOrUpdateProfile(pending);
+   }
+  }
+  if(currentUser){
+   authMessage('Sessão iniciada: '+(currentProfile?currentProfile.username:'escolhe um nickname abaixo.'));
+   $('sr-auth-email').value=currentUser.email||'';
+   $('sr-auth-password').value='';
+  }else authMessage('Entra ou cria uma conta para guardar recordes online.');
+ }catch(e){console.error(e);authMessage('Erro ao verificar a conta: '+(e.message||'tenta novamente.'))}
+}
+async function createOrUpdateProfile(rawName){
+ if(!supabase||!currentUser)return false;
+ const username=String(rawName||'').trim();
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){authMessage('O nickname deve ter 3–20 caracteres: letras, números ou _.');return false}
+ const {data:existing,error:readError}=await supabase.from('player_profiles').select('id,username').eq('id',currentUser.id).maybeSingle();
+ if(readError){authMessage('Erro ao consultar perfil: '+readError.message);return false}
+ let result;
+ if(existing){result=await supabase.from('player_profiles').update({username}).eq('id',currentUser.id).select('id,username').single()}
+ else{result=await supabase.from('player_profiles').insert({id:currentUser.id,username}).select('id,username').single()}
+ if(result.error){authMessage(result.error.message.includes('duplicate')?'Esse nickname já está ocupado. Escolhe outro.':'Não foi possível guardar o nickname: '+result.error.message);return false}
+ currentProfile=result.data;localStorage.removeItem(PENDING_NICK_KEY);$('sr-auth-nickname').value=currentProfile.username;authMessage('Conta pronta! Nickname: '+currentProfile.username);return true;
+}
+async function signUp(){
+ if(!supabase){authMessage('A ligação ao Supabase não está disponível.');return}
+ const email=$('sr-auth-email').value.trim(),password=$('sr-auth-password').value,nickname=$('sr-auth-nickname').value.trim();
+ if(!email||password.length<6){authMessage('Introduz um email e uma palavra-passe com pelo menos 6 caracteres.');return}
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(nickname)){authMessage('Escolhe um nickname com 3–20 letras, números ou _.');return}
+ localStorage.setItem(PENDING_NICK_KEY,nickname);
+ const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:'https://matxsub.github.io/subway.tuga/'}});
+ if(error){authMessage('Erro no registo: '+error.message);return}
+ if(data.session){currentUser=data.user;await createOrUpdateProfile(nickname)}
+ else authMessage('Conta criada! Confirma o email que recebeste e depois volta aqui para iniciar sessão. O nickname ficou guardado neste navegador.');
+}
+async function signIn(){
+ if(!supabase){authMessage('A ligação ao Supabase não está disponível.');return}
+ const email=$('sr-auth-email').value.trim(),password=$('sr-auth-password').value;
+ if(!email||!password){authMessage('Introduz o email e a palavra-passe.');return}
+ const {data,error}=await supabase.auth.signInWithPassword({email,password});
+ if(error){authMessage('Não foi possível entrar: '+error.message);return}
+ currentUser=data.user;await refreshAuth();
+ if(!currentProfile){const pending=localStorage.getItem(PENDING_NICK_KEY)||$('sr-auth-nickname').value.trim();if(pending)await createOrUpdateProfile(pending);else authMessage('Sessão iniciada. Escolhe um nickname e clica em Guardar nickname.')}
+}
+async function signOut(){if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){authMessage('Erro ao sair: '+error.message);return}currentUser=null;currentProfile=null;authMessage('Sessão terminada. Podes jogar como convidado.');}
+async function saveScoreOnline(value){
+ if(!supabase||!currentUser||!currentProfile){authMessage('Recorde local guardado. Entra numa conta e escolhe um nickname para participar no ranking online.');return}
+ const {error}=await supabase.from('player_scores').insert({user_id:currentUser.id,score:value});
+ if(error){console.error(error);authMessage('O recorde não foi enviado: '+error.message);return}
+ authMessage('🏆 Recorde de '+value+' m guardado no ranking online!');
+}
+async function showGlobalRanking(){
+ if(!supabase){page('RANKING GLOBAL','<div class="item">Ligação ao Supabase indisponível.</div>');return}
+ page('RANKING GLOBAL','<div class="item">A carregar ranking...</div>');
+ const {data:scores,error}=await supabase.from('player_scores').select('user_id,score,created_at').order('score',{ascending:false}).limit(50);
+ if(error){$('sr-content').innerHTML='<div class="item">Erro ao carregar ranking: '+escapeHTML(error.message)+'</div>';return}
+ const ids=[...new Set((scores||[]).map(x=>x.user_id))];
+ let profiles=[];
+ if(ids.length){const {data,error:profileError}=await supabase.from('player_profiles').select('id,username').in('id',ids);if(profileError){$('sr-content').innerHTML='<div class="item">Erro ao carregar nicknames: '+escapeHTML(profileError.message)+'</div>';return}profiles=data||[]}
+ const names=new Map(profiles.map(x=>[x.id,x.username]));
+ const bestByPlayer=new Map();
+ for(const row of scores||[]){const old=bestByPlayer.get(row.user_id);if(!old||row.score>old.score)bestByPlayer.set(row.user_id,row)}
+ const ranking=[...bestByPlayer.values()].sort((a,b)=>b.score-a.score).slice(0,20);
+ $('sr-content').innerHTML=ranking.length?ranking.map((row,i)=>'<div class="rank-row"><span>'+(i+1)+'. <strong>'+escapeHTML(names.get(row.user_id)||'Jogador')+'</strong></span><b>'+Number(row.score).toLocaleString('pt-PT')+' m</b></div>').join(''):'<div class="item">Ainda não existem recordes online. Sê o primeiro!</div>';
+}
+$('sr-signup').onclick=signUp;$('sr-login').onclick=signIn;$('sr-save-nickname').onclick=()=>createOrUpdateProfile($('sr-auth-nickname').value);$('sr-logout').onclick=signOut;$('sr-global-ranking').onclick=showGlobalRanking;
+if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});refreshAuth()}
+
 function openSkins(){
  let html='<div class="item">🪙 Tens <strong>'+wallet+'</strong> moedas.</div>';
  for(const s of skins){const has=unlocked.includes(s.id),active=equipped===s.id;let action=active?'EQUIPADA':has?'EQUIPAR':'DESBLOQUEAR · '+s.price+' 🪙';html+='<div class="item skin-card"><div><strong>'+s.emoji+' '+s.name+'</strong><small>'+(has?'Já desbloqueada':'Preço: '+s.price+' moedas')+'</small></div><button data-skin="'+s.id+'" '+(active?'disabled':'')+'>'+action+'</button></div>'}
@@ -152,7 +257,7 @@ $('sr-back').onclick=()=>show('sr-menu');
 let last=performance.now();
 function start(){show('sr-menu');$('sr-menu').classList.add('hidden');$('sr-hud').style.display='flex';clear();lane=1;player.position.set(0,0,2.5);player.scale.y=1;dist=0;score=0;coinCount=0;speed=18;spawn=.5;jump=0;slide=0;elapsed=0;nextTripleWave=90;$('sr-time').textContent='00:00';playing=true;last=performance.now();saveWallet()}
 $('sr-play').onclick=start;$('sr-again').onclick=start;$('sr-home').onclick=()=>{$('sr-hud').style.display='none';show('sr-menu')};
-function gameOver(reason='A corrida terminou!'){if(!playing)return;playing=false;best=Math.max(best,Math.floor(dist));localStorage.setItem('subwayTugaBest',best);$('sr-final').textContent=Math.floor(dist)+' m';$('sr-best').textContent=best+' m';$('sr-coins').textContent=coinCount;$('sr-final-time').textContent=formatTime(elapsed);$('sr-over-reason').textContent=reason;$('sr-record').textContent=best+' m';$('sr-hud').style.display='none';show('sr-over')}
+function gameOver(reason='A corrida terminou!'){if(!playing)return;playing=false;best=Math.max(best,Math.floor(dist));localStorage.setItem('subwayTugaBest',best);void saveScoreOnline(Math.floor(dist));$('sr-final').textContent=Math.floor(dist)+' m';$('sr-best').textContent=best+' m';$('sr-coins').textContent=coinCount;$('sr-final-time').textContent=formatTime(elapsed);$('sr-over-reason').textContent=reason;$('sr-record').textContent=best+' m';$('sr-hud').style.display='none';show('sr-over')}
 function key(k){if(!playing)return;if(k==='ArrowLeft'||k==='a')lane=Math.max(0,lane-1);if(k==='ArrowRight'||k==='d')lane=Math.min(2,lane+1);if((k==='ArrowUp'||k==='w'||k===' ')&&jump<=0)jump=.72;if(k==='ArrowDown'||k==='s')slide=.75}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();key(k===' '||k.startsWith('arrow')?e.key:k)});
 $('sr-full').onclick=async()=>{try{if(!document.fullscreenElement)await root.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
