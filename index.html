@@ -232,52 +232,7 @@ function coinsAt(z,l){
  for(let i=0;i<6;i++)coinAt(z-i*1.65,l);
 }
 function makeRampTrain(z,l){
- let g=new Group();
- g.position.set((l-1)*1.8,0,z);
- scene.add(g);
-
- const rampCenterY=1.45,rampAngle=.32;
-
- // Rampa de subida
- let up=cube(g,0,rampCenterY,4,1.45,.22,9,rampMat);
- up.rotation.x=rampAngle;
-
- // Comboio com 4 carruagens
- for(let j=0;j<4;j++){
-  let tz=-6-j*10;
-
-  cube(g,0,1.85,tz,1.55,2.0,10,red);
-  cube(g,0,2.88,tz,1.25,.12,9.5,mat(0x697b8e,.3));
-
-  for(let zoff=-3;zoff<=3;zoff+=3){
-   cube(g,0,2.98,tz+zoff,.08,.06,.08,gold);
-  }
-
-  for(let x of [-.79,.79]){
-   for(let zoff of [-3.5,3.5]){
-    let wheel=new Mesh(
-     new CylinderGeometry(.25,.25,.13,10),black
-    );
-    wheel.rotation.z=Math.PI/2;
-    wheel.position.set(x,.35,tz+zoff);
-    g.add(wheel);
-   }
-  }
- }
-
- // Rampa de saída
- let down=cube(g,0,rampCenterY,-44,1.45,.22,9,rampMat);
- down.rotation.x=-rampAngle;
-
- rampGroups.push({g,l});
-}
- let g=new Group();g.position.set((l-1)*1.8,0,z);scene.add(g);
- const rampCenterY=1.45,rampAngle=.32;
- // A subida fica antes dos comboios no sentido em que o jogador percorre o cenário.
- let up=cube(g,0,rampCenterY,4,1.45,.22,9,rampMat);up.rotation.x=rampAngle;
- for(let j=0;j<2;j++){let tz=-16+j*10;cube(g,0,1.85,tz,1.55,2.0,10,red);cube(g,0,2.88,tz,1.25,.12,9.5,mat(0x697b8e,.3));for(let zoff=-3;zoff<=3;zoff+=3)cube(g,0,2.98,tz+zoff,.08,.06,.08,gold);for(let x of [-.79,.79])for(let zoff of [-3.5,3.5]){let wheel=new Mesh(new CylinderGeometry(.25,.25,.13,10),black);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,tz+zoff);g.add(wheel)}}
- let down=cube(g,0,rampCenterY,-24,1.45,.22,9,rampMat);down.rotation.x=-rampAngle;rampGroups.push({g,l});
-}
+ 
 function clear(){obstacles.forEach(o=>scene.remove(o.g));coins.forEach(c=>scene.remove(c));rampGroups.forEach(o=>scene.remove(o.g));obstacles=[];coins=[];rampGroups=[]}
 function show(id){['sr-menu','sr-page','sr-over'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden')}
 function page(title,html){$('sr-title').textContent=title;$('sr-content').innerHTML=html;show('sr-page')}
