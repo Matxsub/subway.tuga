@@ -239,7 +239,7 @@ function updateDayNight(seconds){
  ambientLight.intensity=a.ambient+(b.ambient-a.ambient)*t;
  sun.intensity=a.sun+(b.sun-a.sun)*t;
  moon.intensity=a.moon+(b.moon-a.moon)*t;
-
+}
 $('sr-record').textContent=best+' m';
 function updateDeathMode(){const b=$('sr-death-mode');b.textContent=lethalCoins?'☠️ MOEDAS MORTAIS: LIGADO':'☠️ MOEDAS MORTAIS: DESLIGADO';b.className='main '+(lethalCoins?'mode-on':'mode-off');$('sr-mode-description').textContent=lethalCoins?'PERIGO! Se tocares numa moeda, perdes imediatamente a corrida.':'Modo normal: apanha moedas para ganhar moedas e pontos.';$('sr-mode-hud').textContent=lethalCoins?'☠️ Moedas mortais':'🟢 Modo normal'}
 $('sr-death-mode').onclick=()=>{lethalCoins=!lethalCoins;updateDeathMode()};updateDeathMode();
