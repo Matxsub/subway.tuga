@@ -462,7 +462,7 @@ function loop(now){
   player.position.x+=(lane-1)*1.8-player.position.x;
   let onTrain=false,rampHeight=null;
   for(let i=rampGroups.length-1;i>=0;i--){let o=rampGroups[i];o.g.position.z+=speed*dt;const localZ=player.position.z-o.g.position.z;
-   if(if(o.l===lane){
+ if(o.l===lane){
  if(localZ<=8.5&&localZ>=-.5)
   rampHeight=2.78*((8.5-localZ)/9);
  else if(localZ<-.5&&localZ>=-39.5)
