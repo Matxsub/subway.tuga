@@ -207,8 +207,7 @@ buildPlayer();
 
 let obstacles=[],coins=[],rampGroups=[],lane=1,playing=false,dist=0,score=0,coinCount=0,speed=18,spawn=0,jump=0,slide=0,best=readNum('subwayTugaBest',0);
 let elapsed=0,lethalCoins=false,nextTripleWave=90;
-function formatTime(seconds){const dayNightStops=[
- function formatTime(seconds){
+function formatTime(seconds){
  const total=Math.floor(seconds);
  const mins=Math.floor(total/60);
  const secs=total%60;
@@ -240,8 +239,8 @@ function updateDayNight(seconds){
  ambientLight.intensity=a.ambient+(b.ambient-a.ambient)*t;
  sun.intensity=a.sun+(b.sun-a.sun)*t;
  moon.intensity=a.moon+(b.moon-a.moon)*t;
-}
-}$('sr-record').textContent=best+' m';
+
+$('sr-record').textContent=best+' m';
 function updateDeathMode(){const b=$('sr-death-mode');b.textContent=lethalCoins?'☠️ MOEDAS MORTAIS: LIGADO':'☠️ MOEDAS MORTAIS: DESLIGADO';b.className='main '+(lethalCoins?'mode-on':'mode-off');$('sr-mode-description').textContent=lethalCoins?'PERIGO! Se tocares numa moeda, perdes imediatamente a corrida.':'Modo normal: apanha moedas para ganhar moedas e pontos.';$('sr-mode-hud').textContent=lethalCoins?'☠️ Moedas mortais':'🟢 Modo normal'}
 $('sr-death-mode').onclick=()=>{lethalCoins=!lethalCoins;updateDeathMode()};updateDeathMode();
 
