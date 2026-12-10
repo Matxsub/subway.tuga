@@ -205,8 +205,7 @@ $('sr-death-mode').onclick=()=>{lethalCoins=!lethalCoins;updateDeathMode()};upda
 function isRampLaneBlocked(z,l){
  return rampGroups.some(o=>{
   const localZ=z-o.g.position.z;
-  return o.l===l && localZ>=-30 && localZ<=10;
- });
+  return o.l===l && localZ>=-50 && localZ<=10;
 }
 
 function obstacle(z,l,type){
@@ -232,7 +231,46 @@ function coinAt(z,l){
 function coinsAt(z,l){
  for(let i=0;i<6;i++)coinAt(z-i*1.65,l);
 }
-function makeRampTrain(z,l){
+function makeRampTrain(z,l){function makeRampTrain(z,l){
+ let g=new Group();
+ g.position.set((l-1)*1.8,0,z);
+ scene.add(g);
+
+ const rampCenterY=1.45,rampAngle=.32;
+
+ // Rampa de subida
+ let up=cube(g,0,rampCenterY,4,1.45,.22,9,rampMat);
+ up.rotation.x=rampAngle;
+
+ // Comboio com 4 carruagens
+ for(let j=0;j<4;j++){
+  let tz=-6-j*10;
+
+  cube(g,0,1.85,tz,1.55,2.0,10,red);
+  cube(g,0,2.88,tz,1.25,.12,9.5,mat(0x697b8e,.3));
+
+  for(let zoff=-3;zoff<=3;zoff+=3){
+   cube(g,0,2.98,tz+zoff,.08,.06,.08,gold);
+  }
+
+  for(let x of [-.79,.79]){
+   for(let zoff of [-3.5,3.5]){
+    let wheel=new Mesh(
+     new CylinderGeometry(.25,.25,.13,10),black
+    );
+    wheel.rotation.z=Math.PI/2;
+    wheel.position.set(x,.35,tz+zoff);
+    g.add(wheel);
+   }
+  }
+ }
+
+ // Rampa de saída
+ let down=cube(g,0,rampCenterY,-44,1.45,.22,9,rampMat);
+ down.rotation.x=-rampAngle;
+
+ rampGroups.push({g,l});
+}
  let g=new Group();g.position.set((l-1)*1.8,0,z);scene.add(g);
  const rampCenterY=1.45,rampAngle=.32;
  // A subida fica antes dos comboios no sentido em que o jogador percorre o cenário.
@@ -431,7 +469,14 @@ function loop(now){
   player.position.x+=(lane-1)*1.8-player.position.x;
   let onTrain=false,rampHeight=null;
   for(let i=rampGroups.length-1;i>=0;i--){let o=rampGroups[i];o.g.position.z+=speed*dt;const localZ=player.position.z-o.g.position.z;
-   if(o.l===lane){if(localZ<=8.5&&localZ>=-.5)rampHeight=2.78*((8.5-localZ)/9);else if(localZ<-.5&&localZ>=-19.5)onTrain=true;else if(localZ< -19.5&&localZ>=-28.5)rampHeight=2.78*((localZ+28.5)/9)}
+   if(if(o.l===lane){
+ if(localZ<=8.5&&localZ>=-.5)
+  rampHeight=2.78*((8.5-localZ)/9);
+ else if(localZ<-.5&&localZ>=-39.5)
+  onTrain=true;
+ else if(localZ< -39.5&&localZ>=-48.5)
+  rampHeight=2.78*((localZ+48.5)/9);
+}
    if(o.g.position.z>45){scene.remove(o.g);rampGroups.splice(i,1)}}
   const jumpHeight=jump>0?Math.sin((.72-jump)/.72*Math.PI)*1.5:0;
   player.position.y=rampHeight!==null?rampHeight:(onTrain?2.78:jumpHeight);
