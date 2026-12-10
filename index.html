@@ -206,8 +206,8 @@ function isRampLaneBlocked(z,l){
  return rampGroups.some(o=>{
   const localZ=z-o.g.position.z;
   return o.l===l && localZ>=-50 && localZ<=10;
+ });
 }
-
 function obstacle(z,l,type){
  if(isRampLaneBlocked(z,l))return;
  let g=new Group();
