@@ -146,7 +146,17 @@ const {Scene,PerspectiveCamera,WebGLRenderer,Color,Fog,AmbientLight,DirectionalL
 const scene=new Scene();scene.background=new Color(0x87c9f3);scene.fog=new Fog(0x87c9f3,45,115);
 const camera=new PerspectiveCamera(66,1,.1,180);camera.position.set(0,5.2,10.5);
 const renderer=new WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.outputColorSpace=T.SRGBColorSpace;$('sr-world').appendChild(renderer.domElement);
-scene.add(new AmbientLight(0xffffff,1.7));const sun=new DirectionalLight(0xfff0d2,2.2);sun.position.set(-8,14,9);sun.castShadow=true;scene.add(sun);
+const ambientLight=new AmbientLight(0xffffff,1.7);
+scene.add(ambientLight);
+
+const sun=new DirectionalLight(0xfff0d2,2.2);
+sun.position.set(-8,14,9);
+sun.castShadow=true;
+scene.add(sun);
+
+const moon=new DirectionalLight(0xa9c5ff,0);
+moon.position.set(6,10,-8);
+scene.add(moon);
 const mat=(c,m=0)=>new MeshStandardMaterial({color:c,metalness:m,roughness:.7});
 const asphalt=mat(0x343b48),rail=mat(0x8e9ba8,.65),red=mat(0xc52c39),black=mat(0x121827),white=mat(0xf1f3e8),gold=mat(0xffd23c,.3),blue=mat(0x2496c8),green=mat(0x377c55),rampMat=mat(0x9babbc,.3);
 function cube(p,x,y,z,w,h,d,m){let o=new Mesh(new BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
