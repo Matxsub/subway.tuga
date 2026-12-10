@@ -457,7 +457,7 @@ function loop(now){
   elapsed+=dt;$('sr-time').textContent=formatTime(elapsed);
   if(elapsed>=nextTripleWave){for(let l=0;l<3;l++)coinAt(-48,l);nextTripleWave+=90}
   dist+=speed*dt*.55;speed=Math.min(30,18+dist*.006);spawn-=dt;
-  if(spawn<=0){let l=Math.floor(Math.random()*3),r=Math.random();if(r<.25)makeRampTrain(-58,l);else obstacle(-58,l,r<.65?'low':'high');if(Math.random()<.78)coinsAt(-48,Math.floor(Math.random()*3));spawn=Math.max(.95,1.35-(speed-18)*.02)}
+  if(spawn<=0){let l=Math.floor(Math.random()*3),r=Math.random();if(r<.40)makeRampTrain(-58,l);else obstacle(-58,l,r<.65?'low':'high');if(Math.random()<.78)coinsAt(-48,Math.floor(Math.random()*3));spawn=Math.max(.95,1.35-(speed-18)*.02)}
   city.forEach(g=>{g.position.z+=speed*dt;if(g.position.z>12)g.position.z-=126});
   player.position.x+=(lane-1)*1.8-player.position.x;
   let onTrain=false,rampHeight=null;
