@@ -590,6 +590,59 @@ function gameOver(reason='A corrida terminou!'){if(!playing)return;playing=false
 else void saveScoreOnline(Math.floor(dist));$('sr-final').textContent=Math.floor(dist)+' m';$('sr-best').textContent=best+' m';$('sr-coins').textContent=coinCount;$('sr-final-time').textContent=formatTime(elapsed);$('sr-over-reason').textContent=reason;$('sr-record').textContent=best+' m';$('sr-hud').style.display='none';show('sr-over')}
 function key(k){if(!playing)return;if(k==='ArrowLeft'||k==='a')lane=Math.max(0,lane-1);if(k==='ArrowRight'||k==='d')lane=Math.min(2,lane+1);if((k==='ArrowUp'||k==='w'||k===' ')&&jump<=0)jump=.72;if(k==='ArrowDown'||k==='s')slide=.75}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();key(k===' '||k.startsWith('arrow')?e.key:k)});
+
+// Controlos por gestos no telemóvel
+const gameCanvas=renderer.domElement;
+gameCanvas.style.touchAction='none';
+gameCanvas.style.userSelect='none';
+
+let swipeStartX=null;
+let swipeStartY=null;
+let swipePointerId=null;
+
+const swipeThreshold=28;
+
+gameCanvas.addEventListener('pointerdown',e=>{
+  if(!playing || (e.pointerType==='mouse' && e.button!==0))return;
+
+  e.preventDefault();
+  swipeStartX=e.clientX;
+  swipeStartY=e.clientY;
+  swipePointerId=e.pointerId;
+
+  try{gameCanvas.setPointerCapture(e.pointerId)}catch(err){}
+});
+
+gameCanvas.addEventListener('pointerup',e=>{
+  if(swipePointerId!==e.pointerId || swipeStartX===null)return;
+
+  e.preventDefault();
+
+  const dx=e.clientX-swipeStartX;
+  const dy=e.clientY-swipeStartY;
+
+  swipeStartX=null;
+  swipeStartY=null;
+  swipePointerId=null;
+
+  if(!playing)return;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<swipeThreshold)return;
+
+  if(Math.abs(dx)>Math.abs(dy)){
+    key(dx<0?'ArrowLeft':'ArrowRight');
+  }else{
+    key(dy<0?'ArrowUp':'ArrowDown');
+  }
+});
+
+function resetSwipe(){
+  swipeStartX=null;
+  swipeStartY=null;
+  swipePointerId=null;
+}
+
+gameCanvas.addEventListener('pointercancel',resetSwipe);
+gameCanvas.addEventListener('lostpointercapture',resetSwipe);
 $('sr-full').onclick=async()=>{try{if(!document.fullscreenElement)await root.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
 function resize(){let w=$('sr-world').clientWidth,h=$('sr-world').clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe($('sr-world'));resize();
 
