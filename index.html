@@ -146,7 +146,11 @@ try{
 const {Scene,PerspectiveCamera,WebGLRenderer,Color,Fog,AmbientLight,DirectionalLight,Group,Mesh,BoxGeometry,CylinderGeometry,MeshStandardMaterial}=T;
 const scene=new Scene();scene.background=new Color(0x87c9f3);scene.fog=new Fog(0x87c9f3,45,115);
 const camera=new PerspectiveCamera(66,1,.1,180);camera.position.set(0,5.2,10.5);
-const renderer=new WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.outputColorSpace=T.SRGBColorSpace;$('sr-world').appendChild(renderer.domElement);
+const renderer=new WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.outputColorSpace=T.SRGBColorSpace;
+$('sr-world').appendChild(renderer.domElement);
 const ambientLight=new AmbientLight(0xffffff,1.7);
 scene.add(ambientLight);
 
@@ -641,7 +645,9 @@ gameArea.addEventListener('touchcancel',()=>{
 gameCanvas.addEventListener('lostpointercapture',resetSwipe);
 $('sr-full').onclick=async()=>{try{if(!document.fullscreenElement)await root.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
 function resize(){let w=$('sr-world').clientWidth,h=$('sr-world').clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe($('sr-world'));resize();
-
+document.addEventListener('visibilitychange',()=>{
+  last=performance.now();
+});
 function loop(now){
  requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.04);last=now;
  if(playing){
