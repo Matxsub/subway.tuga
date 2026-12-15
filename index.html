@@ -170,8 +170,96 @@ for(let x of [-1.8,0,1.8])cube(scene,x,-.01,-42,.07,.07,110,rail);
 
 let city=[];
 const fac=[0xe8c69a,0xd78f70,0xf1dfb8,0x9fc3c8,0xd7b5a0].map(c=>mat(c));
-for(let i=0;i<14;i++){let g=new Group();g.position.z=-i*9;scene.add(g);for(let s of [-1,1]){let x=s*6.2,h=5+Math.random()*5,w=3;cube(g,x,h/2,0,w,h,7,fac[Math.floor(Math.random()*fac.length)]);cube(g,x,h+.08,0,w+.18,.18,7.15,mat(0x9b5140));for(let y=1.3;y<h-.5;y+=1.55){cube(g,x-.7,y,.08,.5,.75,.12,blue);cube(g,x+.7,y,.08,.5,.75,.12,blue);cube(g,x,y-.42,.35,w+.15,.1,.65,mat(0x9d694d))}cube(g,s*3.65,2.1,1,.09,4.2,.09,black);cube(g,s*3.65,4.25,1.25,.8,.12,.55,gold);cube(g,s*4.3,1.8,-2,1.3,1.4,1.3,green)}city.push(g)}
+for(let i=0;i<14;i++){let g=new Group();g.position.z=-i*9;scene.add(g);for(let s of [-1,1]){let x=s*6.2,h=5+Math.random()*5,w=3;cube(g,x,h/2,0,w,h,7,fac[Math.floor(Math.random()*fac.length)]);cube(g,x,h+.08,0,w+.18,.18,7.15,mat(0x9b5140));for(let y=1.3;y<h-.5;y+=1.55){cube(g,x-.7,y,.08,.5,.75,.12,blue);cube
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190
+191
+192
+193
+194
+195
+196
+197
 
+let city=[];
+
+const fac=[
+  0xe8c69a,
+  0xd78f70,
+  0xf1dfb8,
+  0x9fc3c8,
+  0xd7b5a0
+].map(c=>mat(c));
+
+const windowFrame=mat(0xe5d5bd);
+const windowGlass=mat(0x287da5,.25);
+const roofMat=mat(0x914b3b);
+const doorMat=mat(0x70452f);
+const doorHandle=mat(0xffd23c,.5);
+
+for(let i=0;i<14;i++){
+  let g=new Group();
+  g.position.z=-i*9;
+  scene.add(g);
+
+  for(let s of [-1,1]){
+    let x=s*6.2;
+    let h=5+Math.random()*5;
+    let w=3;
+
+    // Fachada principal
+    cube(g,x,h/2,0,w,h,7,
+      fac[Math.floor(Math.random()*fac.length)]);
+
+    // Telhado e acabamento superior
+    cube(g,x,h+.08,0,w+.3,.2,7.3,roofMat);
+    cube(g,x,h+.2,-3.3,w+.1,.12,.25,windowFrame);
+
+    // Janelas com molduras
+    for(let y=1.5;y<h-.8;y+=1.65){
+      for(let wx of [-.7,.7]){
+        cube(g,x+wx,y,.09,.68,.9,.14,windowFrame);
+        cube(g,x+wx,y,.18,.49,.7,.07,windowGlass);
+        cube(g,x+wx,y-.52,.25,.85,.1,.35,windowFrame);
+      }
+    }
+
+    // Porta de entrada
+    cube(g,x,.85,.13,.85,1.65,.18,doorMat);
+    cube(g,x+.27,.85,.25,.06,.06,.06,doorHandle);
+
+    // Varandas e detalhes laterais
+    cube(g,x,2.1,.42,2.1,.09,.12,windowFrame);
+    cube(g,x-1,2.3,.42,.08,.4,.1,black);
+    cube(g,x+1,2.3,.42,.08,.4,.1,black);
+
+    // Candeeiro na fachada
+    cube(g,x+s*1.65,2.1,.25,.12,.35,.12,black);
+    cube(g,x+s*1.65,2.35,.25,.2,.12,.2,gold);
+
+    // Planta junto à entrada
+    cube(g,x+s*2.1,.65,-2,1.1,1.3,1.1,green);
+  }
+
+  city.push(g);
+}
+
+                                                                                                                                                                                                                                                                            
 const readNum=(key,def=0)=>{try{return Math.max(0,Number(localStorage.getItem(key))||def)}catch(e){return def}};
 const readJSON=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch(e){return def}};
 let wallet=readNum('stCoins',0),unlocked=readJSON('stUnlocked',['runner']),equipped=localStorage.getItem('stEquipped')||'runner';
