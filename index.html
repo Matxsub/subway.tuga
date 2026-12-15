@@ -169,20 +169,16 @@ cube(scene,0,-.28,-42,13,.5,110,asphalt);
 for(let x of [-1.8,0,1.8])cube(scene,x,-.01,-42,.07,.07,110,rail);
 
 let city=[];
- 
+
 const fac=[
-  0xe8c69a,
-  0xd78f70,
-  0xf1dfb8,
-  0x9fc3c8,
-  0xd7b5a0
+  0xe8c69a,0xd78f70,0xf1dfb8,0x9fc3c8,0xd7b5a0
 ].map(c=>mat(c));
 
 const windowFrame=mat(0xe5d5bd);
 const windowGlass=mat(0x287da5,.25);
 const roofMat=mat(0x914b3b);
 const doorMat=mat(0x70452f);
-const doorHandle=mat(0xffd23c,.5);
+const balconyMat=mat(0x303b43,.55);
 
 for(let i=0;i<14;i++){
   let g=new Group();
@@ -193,39 +189,49 @@ for(let i=0;i<14;i++){
     let x=s*6.2;
     let h=5+Math.random()*5;
     let w=3;
+    let face=x-s*1.5;
 
-    // Fachada principal
+    // Fachada e telhado
     cube(g,x,h/2,0,w,h,7,
       fac[Math.floor(Math.random()*fac.length)]);
-
-    // Telhado
     cube(g,x,h+.08,0,w+.3,.2,7.3,roofMat);
     cube(g,x,h+.2,-3.3,w+.1,.12,.25,windowFrame);
 
-    // Janelas
+    // Janelas viradas para os carris
     for(let y=1.5;y<h-.8;y+=1.65){
-      for(let wx of [-.7,.7]){
-        cube(g,x+wx,y,.09,.68,.9,.14,windowFrame);
-        cube(g,x+wx,y,.18,.49,.7,.07,windowGlass);
-        cube(g,x+wx,y-.52,.25,.85,.1,.35,windowFrame);
+      for(let z of [-2.1,.1]){
+        cube(g,face-s*.07,y,z,.13,1.05,1.05,windowFrame);
+        cube(g,face-s*.15,y,z,.05,.78,.78,windowGlass);
+
+        // Divisórias do vidro
+        cube(g,face-s*.19,y,z,.035,.72,.045,windowFrame);
+        cube(g,face-s*.19,y,z,.035,.045,.78,windowFrame);
+
+        // Peitoril
+        cube(g,face-s*.2,y-.57,z,.28,.12,1.12,windowFrame);
       }
     }
 
-    // Porta
-    cube(g,x,.85,.13,.85,1.65,.18,doorMat);
-    cube(g,x+.27,.85,.25,.06,.06,.06,doorHandle);
+    // Porta de entrada
+    cube(g,face-s*.08,.95,2.35,.14,1.9,.95,doorMat);
+    cube(g,face-s*.17,.95,2.05,.06,.09,.07,gold);
 
-    // Varanda
-    cube(g,x,2.1,.42,2.1,.09,.12,windowFrame);
-    cube(g,x-1,2.3,.42,.08,.4,.1,black);
-    cube(g,x+1,2.3,.42,.08,.4,.1,black);
+    // Varanda com grade
+    cube(g,face-s*.4,2.05,.1,.65,.1,1.4,windowFrame);
+    cube(g,face-s*.72,2.35,.1,.08,.55,1.4,balconyMat);
+    for(let z of [-.5,-.1,.3,.7]){
+      cube(g,face-s*.72,2.35,z,.09,.55,.045,windowFrame);
+    }
 
     // Candeeiro
-    cube(g,x+s*1.65,2.1,.25,.12,.35,.12,black);
-    cube(g,x+s*1.65,2.35,.25,.2,.12,.2,gold);
+    cube(g,face-s*.25,2.3,3.05,.12,.4,.12,black);
+    cube(g,face-s*.3,2.55,3.05,.2,.16,.2,gold);
 
-    // Planta
-    cube(g,x+s*2.1,.65,-2,1.1,1.3,1.1,green);
+    // Planta junto à entrada
+    cube(g,face-s*.8,.55,3.1,.65,1.1,.65,green);
+
+    // Base da fachada
+    cube(g,face-s*.08,.18,0,.15,.25,6.8,roofMat);
   }
 
   city.push(g);
@@ -334,45 +340,79 @@ function coinsAt(z,l){
  for(let i=0;i<6;i++)coinAt(z-i*1.65,l);
 }
 function makeRampTrain(z,l){
-let g=new Group();
-g.position.set((l-1)*1.8,0,z);
-scene.add(g);
+  let g=new Group();
+  g.position.set((l-1)*1.8,0,z);
+  scene.add(g);
 
-const rampCenterY=1.45,rampAngle=.32;
+  const rampCenterY=1.45,rampAngle=.32;
+  const trainGlass=mat(0x173b55,.35);
+  const trainFrame=mat(0xb9c5cc,.65);
+  const trainDoor=mat(0x92202d);
+  const trainRoof=mat(0xd5d9dc,.35);
+  const trainStripe=mat(0xffd23c,.25);
 
-// Rampa de subida
-let up=cube(g,0,rampCenterY,4,1.45,.22,9,rampMat);
-up.rotation.x=rampAngle;
+  // Rampa de subida
+  let up=cube(g,0,rampCenterY,4,1.45,.22,9,rampMat);
+  up.rotation.x=rampAngle;
 
-// Comboio com 4 carruagens
-for(let j=0;j<4;j++){
- let tz=-6-j*10;
+  // Quatro carruagens
+  for(let j=0;j<4;j++){
+    let tz=-6-j*10;
 
- cube(g,0,1.85,tz,1.55,2.0,10,red);
- cube(g,0,2.88,tz,1.25,.12,9.5,mat(0x697b8e,.3));
+    // Corpo principal
+    cube(g,0,1.85,tz,1.55,2,10,red);
 
- for(let zoff=-3;zoff<=3;zoff+=3){
-  cube(g,0,2.98,tz+zoff,.08,.06,.08,gold);
- }
+    // Teto e parte inferior
+    cube(g,0,2.88,tz,1.42,.16,9.7,trainRoof);
+    cube(g,0,.78,tz,1.35,.3,8.8,black);
 
- for(let x of [-.79,.79]){
-  for(let zoff of [-3.5,3.5]){
-   let wheel=new Mesh(
-    new CylinderGeometry(.25,.25,.13,10),black
-   );
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(x,.35,tz+zoff);
-   g.add(wheel);
+    // Faixa amarela lateral
+    for(let side of [-1,1]){
+      cube(g,side*.79,1.35,tz,.045,.13,9.5,trainStripe);
+
+      // Janelas laterais
+      for(let offset of [-3,3]){
+        cube(g,side*.8,2.12,tz+offset,.12,1.05,1.8,trainFrame);
+        cube(g,side*.88,2.12,tz+offset,.045,.85,1.58,trainGlass);
+        cube(g,side*.91,2.12,tz+offset,.035,.75,.045,trainFrame);
+      }
+
+      // Portas automáticas
+      cube(g,side*.8,1.85,tz,.1,1.65,1.05,trainDoor);
+      cube(g,side*.88,2.15,tz,.045,.75,.82,trainGlass);
+      cube(g,side*.92,1.85,tz,.035,1.65,.045,trainFrame);
+    }
+
+    // Para-brisas nas extremidades
+    for(let end of [-1,1]){
+      cube(g,0,2.25,tz+end*5.03,1.05,.8,.08,trainGlass);
+      cube(g,-.53,1.2,tz+end*5.08,.18,.18,.1,gold);
+      cube(g,.53,1.2,tz+end*5.08,.18,.18,.1,gold);
+    }
+
+    // Rodas
+    for(let side of [-1,1]){
+      for(let offset of [-3.5,3.5]){
+        let wheel=new Mesh(
+          new CylinderGeometry(.25,.25,.16,16),
+          black
+        );
+        wheel.rotation.z=Math.PI/2;
+        wheel.position.set(side*.79,.48,tz+offset);
+        g.add(wheel);
+      }
+    }
+
+    // Detalhes metálicos do teto
+    cube(g,0,3.01,tz, .75,.08,2.2,trainFrame);
   }
- }
+
+  // Rampa de saída
+  let down=cube(g,0,rampCenterY,-44,1.45,.22,9,rampMat);
+  down.rotation.x=-rampAngle;
+
+  rampGroups.push({g,l});
 }
-
-// Rampa de saída
-let down=cube(g,0,rampCenterY,-44,1.45,.22,9,rampMat);
-down.rotation.x=-rampAngle;
-
-rampGroups.push({g,l});
-} 
 function clear(){obstacles.forEach(o=>scene.remove(o.g));coins.forEach(c=>scene.remove(c));rampGroups.forEach(o=>scene.remove(o.g));obstacles=[];coins=[];rampGroups=[]}
 function show(id){['sr-menu','sr-page','sr-over'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden')}
 function page(title,html){$('sr-title').textContent=title;$('sr-content').innerHTML=html;show('sr-page')}
