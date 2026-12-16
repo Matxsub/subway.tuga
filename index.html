@@ -593,8 +593,12 @@ $('sr-play').onclick=start;$('sr-again').onclick=start;$('sr-home').onclick=()=>
 function gameOver(reason='A corrida terminou!'){if(!playing)return;playing=false;best=Math.max(best,Math.floor(dist));localStorage.setItem('subwayTugaBest',best);if(lethalCoins)void saveDeathTimeOnline(Math.floor(elapsed));
 else void saveScoreOnline(Math.floor(dist));$('sr-final').textContent=Math.floor(dist)+' m';$('sr-best').textContent=best+' m';$('sr-coins').textContent=coinCount;$('sr-final-time').textContent=formatTime(elapsed);$('sr-over-reason').textContent=reason;$('sr-record').textContent=best+' m';$('sr-hud').style.display='none';show('sr-over')}
 function key(k){if(!playing)return;if(k==='ArrowLeft'||k==='a')lane=Math.max(0,lane-1);if(k==='ArrowRight'||k==='d')lane=Math.min(2,lane+1);if((k==='ArrowUp'||k==='w'||k===' ')&&jump<=0)jump=.72;if(k==='ArrowDown'||k==='s')slide=.75}
-window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();key(k===' '||k.startsWith('arrow')?e.key:k)});
-
+window.addEventListener('keydown',e=>{
+  if(!e.key)return;
+  let k=e.key.toLowerCase();
+  if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();
+  key(k===' '||k.startsWith('arrow')?e.key:k);
+});
 // Controlos por gestos no telemóvel
 // Controlos por gestos no telemóvel
 const gameCanvas=renderer.domElement;
