@@ -646,7 +646,7 @@ gameArea.addEventListener('touchcancel',()=>{
   touchStartX=null;
   touchStartY=null;
 });
-gameCanvas.addEventListener('lostpointercapture',resetSwipe);
+
 $('sr-full').onclick=async()=>{try{if(!document.fullscreenElement)await root.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
 function resize(){let w=$('sr-world').clientWidth,h=$('sr-world').clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe($('sr-world'));resize();
 document.addEventListener('visibilitychange',()=>{
